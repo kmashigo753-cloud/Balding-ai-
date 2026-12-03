@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Log in — Balding AI{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Your desk</p>
+  {% if signed_in %}
+  <h1>You're already signed in</h1>
+  <p class="subtext">Your account {% if current_user.is_authenticated %}{{ current_user.username }}{% endif %} is ready — open the scanner to keep going.</p>
+  <p><a class="btn btn-accent btn-lg" href="{{ url_for('dashboard') }}">Open the scanner</a></p>
+  {% else %}
+  <h1>Welcome back</h1>
+  <p class="subtext">Sign in with the email address or the username you signed up with.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Email or username
+      <input type="text" name="email" required autocomplete="username"
+             autocapitalize="none" autocorrect="off" spellcheck="false">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password"
+             autocapitalize="none" autocorrect="off" spellcheck="false">
+    </label>
+    <button class="btn btn-accent btn-lg" type="submit">Log in</button>
+  </form>
+  <p class="subtext">Passwords are case sensitive — check capital letters and your keyboard's auto-capitalise.</p>
+  <p class="subtext">No account yet? <a href="{{ url_for('register') }}">Sign up</a> — or have an unlock code? <a href="{{ url_for('redeem') }}">Redeem it</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

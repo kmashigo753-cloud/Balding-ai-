@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Admin — Balding AI{% endblock %}
+{% block content %}
+<p class="eyebrow">Owner's desk</p>
+<h1>Admin</h1>
+<section class="stat-band">
+  <div class="stat"><span class="stat-label">Total scans (excl. NO TRADE)</span><span class="stat-value">{{ total_scans }}</span></div>
+  <div class="stat"><span class="stat-label">Users</span><span class="stat-value">{{ users|length }}</span></div>
+  <div class="stat"><span class="stat-label">Pending payments</span><span class="stat-value">{{ pending|length }}</span></div>
+</section>
+
+<section class="panel">
+  <h2>Pending payments</h2>
+  {% if pending %}
+  <ul class="admin-list">
+    {% for p in pending %}
+    <li data-payment="{{ p.id }}">
+      <div class="admin-row">
+        <strong>{{ p.package }}</strong>
+        <span class="mono">R{{ '{:,.2f}'.format(p.amount) }} · {{ p.credits }} credits</span>
+        <span class="mono">{{ p.reference }}</span>
+        <span>{{ p.user.username }}</span>
+        {% if p.proof_path %}<a href="/{{ p.proof_path }}" target="_blank">Proof</a>{% else %}<span class="subtext">No proof uploaded</span>{% endif %}
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-accent" data-action="approve" data-id="{{ p.id }}">Approve</button>
+        <button class="btn btn-danger" data-action="reject" data-id="{{ p.id }}">Reject</button>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="subtext">No pending payments.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Users</h2>
+  <ul class="admin-list">
+    {% for u in users %}
+    <li data-user="{{ u.id }}">
+      <div class="admin-row">
+        <strong>{{ u.username }}</strong>
+        <span class="subtext">{{ u.email }}</span>
+        <span class="mono credits" data-uid="{{ u.id }}">{{ u.credits }}</span>
+        <span>{{ 'admin' if u.is_admin else 'user' }}{% if u.has_unlimited() %} · unlimited{% endif %}</span>
+        <span class="subtext">ref: {{ u.referral_code }}{% if u.referred_by %} ← {{ u.referred_by }}{% endif %}</span>
+      </div>
+      <div class="btn-row">
+        <input type="number" class="credit-input" data-uid="{{ u.id }}" placeholder="credits" min="0">
+        <button class="btn btn-ghost u-action" data-uid="{{ u.id }}" data-action="set_credits">Set</button>
+        <button class="btn btn-ghost u-action" data-uid="{{ u.id }}" data-action="add_credits">Add</button>
+        <button class="btn btn-ghost u-action" data-uid="{{ u.id }}" data-action="reset_credits">Reset</button>
+        <button class="btn btn-ghost u-action" data-uid="{{ u.id }}" data-action="toggle_admin">Toggle admin</button>
+        <button class="btn btn-ghost u-action" data-uid="{{ u.id }}" data-action="set_unlimited">+30d Unlimited</button>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="panel">
+  <h2>Referral rewards</h2>
+  {% if referrers %}
+  <ul class="scan-list">
+    {% for u in referrers %}
+    <li class="scan-item"><strong>{{ u.username }}</strong><span class="mono">{{ u.referral_credits_earned }} credits earned</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="subtext">No referral rewards paid out yet.</p>{% endif %}
+</section>
+{% endblock %}

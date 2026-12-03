@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} — Balding AI{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Members only</p>
+  <p class="eyebrow">Balding AI</p>
+  <h1>{{ heading }}</h1>
+  <p class="subtext">{{ note }}</p>
+  <p class="subtext"><strong>Sign in to continue.</strong></p>
+  <form method="post" action="{{ url_for('login') }}" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Email or username
+      <input type="text" name="email" required autocomplete="username"
+             autocapitalize="none" autocorrect="off" spellcheck="false">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button class="btn btn-accent btn-lg" type="submit">Log in</button>
+  </form>
+  <p class="subtext">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+  <p class="subtext">Or <a href="{{ url_for('redeem') }}">redeem an unlock code</a> to skip payment.</p>
+</section>
+{% endblock %}

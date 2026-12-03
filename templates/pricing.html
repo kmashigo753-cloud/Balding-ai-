@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Pricing — Balding AI{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Pricing</p>
+  <h1>Credits</h1>
+  <p class="lede">Buy credits with a manual bank transfer. Upload your proof of payment and
+  the admin approves it — credits land on your account right after.</p>
+</section>
+
+<section class="price-grid">
+  {% for p in packages %}
+  <div class="price-card {% if p.name == 'Gold' %}featured{% endif %}">
+    <h2>{{ p.name }}</h2>
+    {% if p.name == 'Unlimited' %}
+      <p class="price">R800<span>/month</span></p>
+      <p class="per">30 days of unlimited scans</p>
+      <p class="per subtext">Manually renewable</p>
+    {% else %}
+      <p class="price">R{{ '{:,}'.format(p.price) }}</p>
+      <p class="per">{{ p.credits }} credits — R{{ '%.2f'|format(p.price / p.credits) }}/scan
+        {% if p.name == 'Pro' %}— save R100{% elif p.name == 'Gold' %}— save R300{% elif p.name == 'Elite' %}— save R300{% elif p.name == 'Diamond' %}— save R800{% endif %}</p>
+    {% endif %}
+    <button class="btn btn-accent buy-btn" data-package="{{ p.name }}"
+            data-amount="{{ p.price }}" data-credits="{{ p.credits }}">Buy</button>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Already have an unlock code?</h2>
+  <p>Codes from Balding AI unlock unlimited scans on your account — no transfer needed.</p>
+  <p><a class="btn btn-ghost" href="{{ url_for('redeem') }}">Redeem a code</a></p>
+</section>
+
+<section class="panel">
+  <h2>Where to send your transfer</h2>
+  <p>Bank: <strong>{{ bank_name }}</strong></p>
+  <p>Account: <strong class="mono">{{ bank_account }}</strong></p>
+  <p class="subtext">Tap Buy on a package, transfer the amount with the reference shown in the
+  payment window, then upload your proof of payment. Credits are added once the admin approves it.</p>
+</section>
+
+<div class="modal-backdrop" id="payModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <button class="modal-close" id="payClose" aria-label="Close">×</button>
+    <h2 id="payModalTitle">Bank transfer — <span id="modalPkg"></span></h2>
+    <p>Amount to transfer: <strong class="mono" id="modalAmount"></strong></p>
+    <p>Bank: <strong>{{ bank_name }}</strong></p>
+    <p>Account: <strong class="mono">{{ bank_account }}</strong></p>
+    <p>Use this reference: <strong class="mono" id="modalRef"></strong></p>
+    <form id="proofForm">
+      <label>Proof of payment
+        <input type="file" name="proof" id="proofInput" accept="image/png,image/jpeg,image/webp" required>
+      </label>
+      <button class="btn btn-accent" type="submit">Submit for approval</button>
+    </form>
+    <div class="alert" id="payError" hidden></div>
+    <div class="success" id="paySuccess" hidden></div>
+  </div>
+</div>
+{% endblock %}

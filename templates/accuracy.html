@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Accuracy — Balding AI{% endblock %}
+{% block content %}
+<p class="eyebrow">Personal record</p>
+<h1>Your accuracy</h1>
+<p class="lede">Personal stats from your journal entries and the scans you marked. Real trades, real numbers.</p>
+
+<h2>Journal</h2>
+<section class="stat-band">
+  <div class="stat"><span class="stat-label">Win rate</span><span class="stat-value">{{ stats.win_rate }}%</span></div>
+  <div class="stat"><span class="stat-label">Avg RR</span><span class="stat-value">{{ stats.avg_rr }}</span></div>
+  <div class="stat"><span class="stat-label">Total P/L</span><span class="stat-value">R{{ stats.total_r }}</span></div>
+  <div class="stat"><span class="stat-label">Closed trades</span><span class="stat-value">{{ stats.total }}</span></div>
+  <div class="stat"><span class="stat-label">Wins / Losses</span><span class="stat-value">{{ stats.wins }} / {{ stats.losses }}</span></div>
+</section>
+
+<p class="subtext">Close out journal entries with a result to build your accuracy stats.</p>
+
+<h2>Scanner results</h2>
+<p class="subtext">Mark each scan on the scanner page once the trade plays out: TP counts as its planned RR, SL costs 1R.</p>
+<section class="stat-band">
+  <div class="stat"><span class="stat-label">Win rate</span><span class="stat-value">{% if scanner.resolved %}{{ scanner.win_rate }}%{% else %}—{% endif %}</span></div>
+  <div class="stat"><span class="stat-label">Expectancy</span><span class="stat-value">{% if scanner.resolved %}{{ scanner.expectancy_r }}R{% else %}—{% endif %}</span></div>
+  <div class="stat"><span class="stat-label">Total R</span><span class="stat-value">{{ scanner.total_r }}R</span></div>
+  <div class="stat"><span class="stat-label">TP / SL</span><span class="stat-value">{{ scanner.wins }} / {{ scanner.losses }}</span></div>
+  <div class="stat"><span class="stat-label">Marked scans</span><span class="stat-value">{{ scanner.marked }} / {{ scanner.scans }}</span></div>
+</section>
+
+{% if grades %}
+<div class="result-card">
+  <h3>By setup grade</h3>
+  <table class="grade-table">
+    <thead>
+      <tr><th>Grade</th><th>Scans</th><th>TP</th><th>SL</th><th>Win rate</th><th>R</th></tr>
+    </thead>
+    <tbody>
+      {% for row in grades %}
+      <tr>
+        <td>{{ row.grade }}</td>
+        <td>{{ row.scans }}</td>
+        <td>{{ row.tp }}</td>
+        <td>{{ row.sl }}</td>
+        <td>{% if row.win_rate is none %}—{% else %}{{ row.win_rate }}%{% endif %}</td>
+        <td>{{ row.r }}R</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

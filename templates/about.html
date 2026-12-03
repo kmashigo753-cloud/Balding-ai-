@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}About — Balding AI{% endblock %}
+{% block content %}
+<p class="eyebrow">The engine</p>
+<h1>About Balding AI</h1>
+<section class="prose">
+  <p>Balding AI is a chart scanner built for ICT/SMC traders. You upload a screenshot of any
+  chart from your phone; the tool reads the price scale on the right edge, detects the candles
+  pixel by pixel, and rebuilds the price data as an OHLC series.</p>
+  <p>From there it applies pure price action: swing highs and lows, break of structure (BOS),
+  change of character (CHoCH), order blocks left by displacement moves, fair value gaps, equal
+  highs and lows where liquidity pools sit, and premium versus discount zones. Every readable
+  chart gets a graded BUY or SELL plan — entry, stop-loss and take-profit — with the
+  confluence checks listed and the levels drawn on your original screenshot. Only a
+  screenshot it cannot read, or candles with no range at all, comes back as no trade, and
+  that scan is free.</p>
+  <p>There are no technical indicators in the engine: no moving averages, no oscillators,
+  nothing derived from anything but open, high, low and close.</p>
+</section>
+{% endblock %}

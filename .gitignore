@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+.env
+instance/
+baldingai.db
+static/uploads/
+static/results/
+.mlai/browser/
+.pytest_cache/

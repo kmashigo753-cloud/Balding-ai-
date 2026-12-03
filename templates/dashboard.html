@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Scanner — Balding AI{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div>
+    <p class="eyebrow">The reading room</p>
+    <h1>Scanner</h1>
+    <p class="dash-note">Upload one screenshot, name the market and the timeframe, and read the
+    verdict written back onto your own chart.</p>
+    <div class="badges">
+      {% if is_owner %}<span class="badge badge-owner">Owner — unlimited</span>
+      {% elif current_user.has_unlimited() %}<span class="badge badge-unlimited">Unlimited until {{ current_user.unlimited_until.strftime('%d %b %Y') }}</span>{% endif %}
+      <span class="badge">Structure only</span>
+    </div>
+  </div>
+  <div class="credit-box">
+    <span class="credit-label">Credits</span>
+    <span class="credit-value" id="creditBalance" data-unlimited="{% if is_owner or current_user.has_unlimited() %}1{% else %}0{% endif %}">{% if is_owner or current_user.has_unlimited() %}&infin;{% else %}{{ current_user.credits }}{% endif %}</span>
+  </div>
+</section>
+
+<div class="workspace" id="workspace">
+  <section class="panel" id="singleScan">
+    <h2>Upload a chart</h2>
+    <div class="upload-zone" id="dropZone" role="button" tabindex="0" aria-label="Choose chart screenshot">
+      <input type="file" id="imageInput" accept="image/png,image/jpeg" hidden>
+      <p id="uploadPrompt">Tap to choose a chart screenshot</p>
+      <img id="imagePreview" alt="Selected chart preview" hidden>
+    </div>
+
+    <p class="hint" id="detectedHint" hidden></p>
+
+    <h3>Model</h3>
+    <div class="chip-grid" id="modelGrid">
+      {% for key, label in models %}<button type="button" class="chip{% if key == scanner_model %} selected{% endif %}" data-value="{{ key }}">{{ label }}</button>{% endfor %}
+    </div>
+    <p class="hint">SMC takes the nearest order block or FVG in the pullback. ICT waits for a
+    liquidity sweep, a displacement leg and a 62–79% retracement entry.</p>
+
+    <h3>Target</h3>
+    <div class="chip-grid" id="targetGrid">
+      {% for key, label in targets %}<button type="button" class="chip{% if key == scanner_target %} selected{% endif %}" data-value="{{ key }}">{{ label }}</button>{% endfor %}
+    </div>
+    <p class="hint">0.6R risks 100 to make 60 — the best balance measured across every market.
+    Structure lets the chart set the target.</p>
+
+    <h3>PO3 / AMD</h3>
+    <details class="po3-rules" id="po3Rules">
+      <summary>Session, thresholds and entry</summary>
+      <div class="form grid2">
+        <label>Session anchor
+          <select id="po3Session">
+            {% for key, s in po3_sessions.items() %}<option value="{{ key }}"{% if key == po3_defaults.session %} selected{% endif %}>{{ s.label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Entry
+          <select id="po3EntryMode">
+            {% for key, label in po3_entry_modes %}<option value="{{ key }}"{% if key == po3_defaults.entry_mode %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Range start (UTC)
+          <input type="time" id="po3Start" value="{{ po3_defaults.start }}">
+        </label>
+        <label>Range end (UTC)
+          <input type="time" id="po3End" value="{{ po3_defaults.end }}">
+        </label>
+        <label>Sweep window (bars)
+          <input type="number" id="po3SweepBars" min="1" max="20" step="1" value="{{ po3_defaults.sweep_bars }}">
+        </label>
+        <label>Displacement min (×ATR)
+          <input type="number" id="po3AtrMultiple" min="0.1" max="10" step="0.1" value="{{ po3_defaults.atr_multiple }}">
+        </label>
+        <label>Min entry distance (pips)
+          <input type="number" id="po3MinPips" min="0" step="0.1" value="{{ po3_defaults.min_entry_pips }}">
+        </label>
+        <label>Stop buffer (pips)
+          <input type="number" id="po3StopBufferPips" min="0" step="0.1" value="{{ po3_defaults.stop_buffer_pips }}">
+        </label>
+        <label>Target (R)
+          <input type="number" id="po3TargetR" min="0.1" max="10" step="0.1" value="{{ po3_defaults.target_r }}">
+        </label>
+        <label>ATR length
+          <input type="number" id="po3AtrLength" min="2" max="200" step="1" value="{{ po3_defaults.atr_length }}">
+        </label>
+        <label>Pip size
+          <input type="number" id="po3PipSize" min="0.00001" step="0.00001" value="{{ po3_defaults.pip_size }}">
+        </label>
+        <label>Risk % of account
+          <input type="number" id="po3RiskPct" min="0.01" step="0.01" value="{{ po3_defaults.risk_pct }}">
+        </label>
+        <label>Account size
+          <input type="number" id="po3Account" min="0" step="0.01" value="{{ po3_defaults.account }}">
+        </label>
+        <label>Range high (optional)
+          <input type="number" id="po3RangeHigh" step="0.00001" placeholder="from the chart">
+        </label>
+        <label>Range low (optional)
+          <input type="number" id="po3RangeLow" step="0.00001" placeholder="from the chart">
+        </label>
+      </div>
+      <p class="hint">A screenshot carries no clock, so type the opening range high and low
+      (or scan candles that carry times). Every threshold above is a rule input; the read
+      names the rule that failed rather than guessing a setup.</p>
+    </details>
+    <script id="po3SessionsData" type="application/json">{{ po3_sessions|tojson }}</script>
+
+    <h3>Market</h3>
+    <div class="chip-grid" id="marketGrid">
+      {% for m in markets %}<button type="button" class="chip" data-value="{{ m }}">{{ m }}</button>{% endfor %}
+    </div>
+
+    <h3>Timeframe</h3>
+    <div class="chip-grid" id="timeframeGrid">
+      {% for t in timeframes %}<button type="button" class="chip" data-value="{{ t }}">{{ t }}</button>{% endfor %}
+    </div>
+    <p class="hint" id="suggestedHint" hidden></p>
+    <script id="suggestedData" type="application/json">{{ suggested|tojson }}</script>
+
+    <div class="btn-row">
+      <button class="btn btn-accent btn-lg" id="scanBtn" disabled>Scan chart</button>
+      <button class="btn btn-ghost btn-lg" id="scanAllBtn" disabled>Scan all</button>
+    </div>
+    <p class="hint">Scan all takes up to 18 screenshots for a flat 5 credits. One chart costs
+    1 credit when it returns a plan; an unreadable one is free.</p>
+    <div class="spinner" id="scanSpinner" hidden aria-label="Scanning"></div>
+    <div class="alert" id="scanError" hidden></div>
+  </section>
+
+  <div class="desk-read">
+    <section class="panel" id="emptyDesk">
+      <h2>The reading</h2>
+      <div class="empty-desk">
+        <div class="mark">§</div>
+        <p>Nothing on the desk yet. The verdict, its levels and the reasoning appear here, drawn
+        on the screenshot you sent.</p>
+        <ol>
+          <li>Choose a screenshot</li>
+          <li>Name the market and timeframe</li>
+          <li>Read the verdict</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="panel" id="resultPanel" hidden>
+      <h2 id="resultTitle">Signal</h2>
+      <div id="resultsList" aria-live="polite"></div>
+    </section>
+  </div>
+</div>
+
+<details class="panel" id="calcPanel" open>
+  <summary>Position size calculator</summary>
+  <form id="calcForm" class="form grid2">
+    <label>Account size (R)
+      <input type="number" id="accSize" min="0" step="0.01" required>
+    </label>
+    <label>Risk %
+      <input type="number" id="riskPct" min="0.1" step="0.1" value="1" required>
+    </label>
+    <label>Entry price
+      <input type="number" id="calcEntry" step="0.00001" required>
+    </label>
+    <label>Stop-loss price
+      <input type="number" id="calcSl" step="0.00001" required>
+    </label>
+    <button class="btn btn-accent" type="submit">Calculate</button>
+  </form>
+  <p class="calc-result" id="calcResult"></p>
+</details>
+
+<section class="panel">
+  <h2>Recent signals</h2>
+  {% if history %}
+    <ul class="scan-list">
+      {% for s in history %}
+      <li class="scan-item {{ s.signal|lower }}">
+        <span class="sig">{{ s.signal }}</span>
+        {% if s.grade %}<span class="grade-chip">{{ s.grade }}</span>{% endif %}
+        {% if s.model %}<span class="mono">{{ s.model|upper }}</span>{% endif %}
+        <span>{{ s.symbol }} · {{ s.timeframe }}</span>
+        <span class="mono">RR {{ s.rr_ratio }}</span>
+        {% if s.outcome %}<span class="outcome-badge outcome-{{ s.outcome }}">{{ s.outcome|upper }}</span>{% endif %}
+        <a href="/{{ s.annotated_image_path }}">Chart</a>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="subtext">No signals yet. Your first scan will appear here — every one is kept so
+    you can mark what it did and build a real win rate.</p>
+  {% endif %}
+</section>
+{% endblock %}

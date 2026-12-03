@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="theme-color" content="#0c0c0e">
+<meta name="description" content="Balding AI reads a trading chart screenshot, marks the evidence on your own image, and returns one verdict with entry, stop and target.">
+<title>{% block title %}Balding AI{% endblock %}</title>
+<link rel="preload" href="{{ url_for('static', filename='fonts/InstrumentSerif-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="{{ url_for('static', filename='fonts/InstrumentSans.ttf') }}" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+{% set ep = request.endpoint %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-main">Balding</span><span>AI</span></a>
+  <span class="brand-tag">The chart reading room</span>
+  <nav id="nav" aria-label="Main">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">Scanner</a>
+      <a href="{{ url_for('journal') }}" class="{{ 'active' if ep == 'journal' }}">Journal</a>
+      <a href="{{ url_for('backtest') }}" class="{{ 'active' if ep == 'backtest' }}">Backtest</a>
+      <a href="{{ url_for('accuracy') }}" class="{{ 'active' if ep == 'accuracy' }}">Accuracy</a>
+      <a href="{{ url_for('pricing') }}" class="{{ 'active' if ep == 'pricing' }}">Pricing</a>
+      <a href="{{ url_for('redeem') }}" class="{{ 'active' if ep == 'redeem' }}">Redeem</a>
+    {% else %}
+      <a href="{{ url_for('about') }}" class="{{ 'active' if ep == 'about' }}">About</a>
+      <a href="{{ url_for('faq') }}" class="{{ 'active' if ep == 'faq' }}">FAQ</a>
+      <a href="{{ url_for('pricing') }}" class="{{ 'active' if ep == 'pricing' }}">Pricing</a>
+    {% endif %}
+  </nav>
+  <div class="nav-actions">
+    {% if current_user.is_authenticated %}
+      {% if current_user.is_admin %}<a href="{{ url_for('admin') }}" class="btn btn-ghost admin-link{{ ' active' if ep == 'admin' }}">Admin</a>{% endif %}
+      <a href="{{ url_for('logout') }}" class="btn btn-ghost">Log out</a>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="btn btn-ghost">Log in</a>
+      <a href="{{ url_for('register') }}" class="btn btn-accent">Sign up</a>
+    {% endif %}
+  </div>
+</header>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flashes">
+    {% for cat, msg in messages %}<div class="flash flash-{{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <p class="wordmark">Balding AI</p>
+      <p>The chart reading room. Upload a screenshot from your phone; the evidence comes back
+      drawn on your own image, with one verdict and its levels.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        {% if current_user.is_authenticated %}
+        <li><a href="{{ url_for('dashboard') }}">Scanner</a></li>
+        <li><a href="{{ url_for('journal') }}">Trade journal</a></li>
+        <li><a href="{{ url_for('accuracy') }}">Your accuracy</a></li>
+        <li><a href="{{ url_for('backtest') }}">Backtest</a></li>
+        {% else %}
+        <li><a href="{{ url_for('register') }}">Create an account</a></li>
+        <li><a href="{{ url_for('login') }}">Log in</a></li>
+        <li><a href="{{ url_for('redeem') }}">Redeem a code</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('pricing') }}">Pricing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Reading</h2>
+      <ul>
+        <li><a href="{{ url_for('about') }}">How the engine reads a chart</a></li>
+        <li><a href="{{ url_for('faq') }}">Questions</a></li>
+      </ul>
+      <p class="subtext" style="margin-top:12px">No indicators. Nothing derived from anything
+      but open, high, low and close.</p>
+    </div>
+  </div>
+  <div class="colophon">
+    <span>Balding AI — captured screenshots only</span>
+    <span>Prices in South African Rand</span>
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+</body>
+</html>

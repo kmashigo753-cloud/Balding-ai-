@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Redeem a code — Balding AI{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Unlock</p>
+  <h1>Redeem a code</h1>
+  {% if not own_code %}
+    <p class="subtext">Unlock codes switch an account to unlimited scans. Sign in to apply one —
+      <a href="{{ url_for('login') }}">log in</a>, or <a href="{{ url_for('register') }}">create an account</a> first.</p>
+  {% elif unlimited %}
+    <p class="subtext">Unlimited scans are active on this account{% if unlimited_until %} until
+      <strong class="mono">{{ unlimited_until.strftime('%d %b %Y') }}</strong>{% endif %}.</p>
+  {% else %}
+    <p class="subtext">Enter an unlock code to switch this account to unlimited scans.</p>
+  {% endif %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Code
+      <input type="text" name="code" required maxlength="32" autocomplete="off"
+             autocapitalize="characters" autocorrect="off" spellcheck="false"
+             placeholder="e.g. BALDINGVIP">
+    </label>
+    <button class="btn btn-accent btn-lg" type="submit">Redeem</button>
+  </form>
+</section>
+
+{% if own_code %}
+<section class="panel">
+  <h2>Your referral code</h2>
+  <p>Share it. Someone who signs up with it links their account to yours, and you earn referral
+    credits when they make their first purchase.</p>
+  <p class="mono" style="font-size:1.25rem; color:var(--accent); letter-spacing:.08em">{{ own_code }}</p>
+  <p class="subtext">Signed-in users can also paste a friend's code here — one code per account.</p>
+</section>
+{% endif %}
+{% endblock %}

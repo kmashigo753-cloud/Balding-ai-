@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Backtest — Balding AI{% endblock %}
+{% block content %}
+<p class="eyebrow">Historical replay</p>
+<h1>Backtest</h1>
+<p class="lede">Upload historical chart screenshots. The scanner reads each one and compiles
+the results into a run. Costs 2 credits — refunded if no image can be read.</p>
+
+<section class="panel">
+  <div class="upload-zone" id="btZone" role="button" tabindex="0" aria-label="Choose historical screenshots">
+    <input type="file" id="btInput" accept="image/png,image/jpeg" multiple hidden>
+    <p id="btPrompt">Tap to choose historical screenshots</p>
+  </div>
+  <button class="btn btn-accent btn-lg" id="btRunBtn" disabled>Run backtest</button>
+  <div class="spinner" id="btSpinner" hidden></div>
+  <div class="alert" id="btError" hidden></div>
+</section>
+
+<section class="panel" id="btSummary" hidden>
+  <h2>Run summary</h2>
+  <div class="stat-band" id="btStats"></div>
+  <div id="btResults"></div>
+</section>
+
+<section class="panel">
+  <h2>Past runs</h2>
+  {% if runs %}
+  <ul class="scan-list">
+    {% for r in runs %}
+    <li class="scan-item">
+      <span>{{ r.created_at.strftime('%d %b %Y %H:%M') }}</span>
+      <span>{{ r.total_signals }} signals</span>
+      <span class="mono">{{ r.wins }}W / {{ r.losses }}L</span>
+      <span class="mono">WR {{ r.win_rate }}%</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="subtext">No backtest runs yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

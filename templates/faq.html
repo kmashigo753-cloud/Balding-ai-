@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}FAQ — Balding AI{% endblock %}
+{% block content %}
+<p class="eyebrow">Questions</p>
+<h1>FAQ</h1>
+<section class="faq">
+  <details><summary>How do I scan a chart?</summary>
+    <p>Open the Scanner, tap the upload area to take or choose a screenshot, tap your market
+    (e.g. XAUUSD) and timeframe (e.g. 15M), then tap Scan. The annotated image and result
+    appear below.</p></details>
+  <details><summary>What does a scan cost?</summary>
+    <p>A single scan costs 1 credit when it returns a plan. A screenshot the scanner cannot
+    read, or a flat chart, is free.
+    Scan All (up to 18 screenshots in one run) is 5 credits flat. A backtest is 2 credits,
+    refunded if no image can be read.</p></details>
+  <details><summary>How do I buy credits?</summary>
+    <p>On the Pricing page tap Buy on a package, transfer the amount by bank transfer using
+    the reference shown, upload your proof of payment, and the admin approves it — credits
+    are added right after approval.</p></details>
+  <details><summary>Can I type a price or choose the direction?</summary>
+    <p>No. Direction is always detected from market structure — you only upload a screenshot
+    and label the market and timeframe.</p></details>
+  <details><summary>Can the scanner come back with no signal?</summary>
+    <p>Only when the screenshot cannot be read, or the candles have no range at all. Every
+    readable chart gets a graded BUY or SELL plan — the grade (A+ down to C) and the listed
+    confluence checks tell you how strong it is. A scan with no plan is free.</p></details>
+  <details><summary>Which markets are supported?</summary>
+    <p>18 presets: EURUSD, GBPUSD, USDJPY, XAUUSD, GBPJPY, EURJPY, AUDUSD, NZDUSD, USDCAD,
+    USDCHF, EURGBP, CADJPY, US30, NAS100, SPX500, BTCUSD, ETHUSD and CRUDE OIL, across 5M
+    to 1D timeframes.</p></details>
+  <details><summary>Does it connect to my broker or a data feed?</summary>
+    <p>No. The scanner reads uploaded screenshots only.</p></details>
+</section>
+{% endblock %}

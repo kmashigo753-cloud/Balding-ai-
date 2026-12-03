@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Journal — Balding AI{% endblock %}
+{% block content %}
+<p class="eyebrow">Your ledger</p>
+<h1>Trade journal</h1>
+<p class="lede">Log every trade you take and link it to a scanner result. Only you can see these entries.</p>
+
+<details class="panel" open>
+  <summary>New entry</summary>
+  <form id="journalForm" class="form grid2">
+    <label>Symbol<input name="symbol" required></label>
+    <label>Timeframe
+      <select name="timeframe">
+        {% for t in ["5M","15M","30M","1H","4H","1D"] %}<option>{{ t }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Direction
+      <select name="direction"><option>BUY</option><option>SELL</option></select>
+    </label>
+    <label>Linked scan
+      <select name="scan_id">
+        <option value="">None</option>
+        {% for s in scans %}<option value="{{ s.id }}">{{ s.signal }} {{ s.symbol }} {{ s.timeframe }} — {{ s.created_at.strftime('%d %b %H:%M') }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Scanner entry<input type="number" step="any" name="scanner_entry"></label>
+    <label>Scanner SL<input type="number" step="any" name="scanner_sl"></label>
+    <label>Scanner TP<input type="number" step="any" name="scanner_tp"></label>
+    <label class="check"><input type="checkbox" name="trade_taken"> Trade taken</label>
+    <label>Actual entry<input type="number" step="any" name="actual_entry"></label>
+    <label>Actual exit<input type="number" step="any" name="actual_exit"></label>
+    <label>Exit reason<input name="exit_reason" placeholder="TP hit, SL, manual..."></label>
+    <label>Result
+      <select name="result">
+        <option value="">Open</option><option>win</option><option>loss</option><option>breakeven</option>
+      </select>
+    </label>
+    <label>Profit / loss (R)<input type="number" step="any" name="profit_loss_rands"></label>
+    <label>Account size (R)<input type="number" step="any" name="account_size"></label>
+    <label>Emotion<input name="emotion" placeholder="Calm, FOMO, revenge..."></label>
+    <label class="wide">Notes<textarea name="notes" rows="3"></textarea></label>
+    <button class="btn btn-accent" type="submit">Save entry</button>
+  </form>
+  <div class="alert" id="journalError" hidden></div>
+</details>
+
+<section class="panel">
+  <h2>Entries</h2>
+  {% if entries %}
+  <ul class="journal-list">
+    {% for e in entries %}
+    <li class="journal-item {{ e.result or 'open' }}">
+      <span class="sig {{ e.direction|lower }}">{{ e.direction }}</span>
+      <span>{{ e.symbol }} · {{ e.timeframe }}</span>
+      <span class="result">{{ e.result or 'open' }}</span>
+      <span class="mono">{% if e.profit_loss_rands %}R{{ '%.2f'|format(e.profit_loss_rands) }}{% endif %}</span>
+      {% if e.notes %}<p class="notes">{{ e.notes }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="subtext">No journal entries yet. Log your first trade above.</p>
+  {% endif %}
+</section>
+{% endblock %}

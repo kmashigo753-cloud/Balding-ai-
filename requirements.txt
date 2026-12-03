@@ -1,0 +1,11 @@
+flask
+flask-login
+flask-bcrypt
+flask-sqlalchemy
+gunicorn
+pillow
+pytesseract
+opencv-python-headless
+numpy
+apscheduler
+python-dotenv
